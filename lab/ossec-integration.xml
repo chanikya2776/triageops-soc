@@ -1,0 +1,10 @@
+<!-- Add inside <ossec_config> in /var/ossec/etc/ossec.conf on the Wazuh manager. -->
+<!-- hook_url: where the manager can reach the TriageOps API.                        -->
+<!--   Wazuh and TriageOps both in Docker Desktop on one Mac: host.docker.internal   -->
+<!--   Wazuh on a cloud VM: your Mac's reachable address or a tunnel URL             -->
+<integration>
+  <name>custom-triageops</name>
+  <hook_url>http://host.docker.internal:8000/alerts/webhook</hook_url>
+  <level>3</level>
+  <alert_format>json</alert_format>
+</integration>

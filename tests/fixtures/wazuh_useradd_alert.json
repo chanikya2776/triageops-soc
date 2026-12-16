@@ -1,0 +1,18 @@
+{
+  "timestamp": "2027-01-12T10:42:07.512+0000",
+  "rule": {
+    "level": 8,
+    "description": "New user added to the system",
+    "id": "5902",
+    "mitre": {"id": ["T1136"], "tactic": ["Persistence"], "technique": ["Create Account"]},
+    "groups": ["syslog", "adduser"]
+  },
+  "agent": {"id": "001", "name": "lab-ubuntu", "ip": "172.20.0.5"},
+  "manager": {"name": "wazuh.manager"},
+  "id": "1736678527.123456",
+  "full_log": "Jan 12 10:42:07 lab-ubuntu useradd[2241]: new user: name=art-user, UID=1001, GID=1001, home=/home/art-user, shell=/bin/bash",
+  "predecoder": {"program_name": "useradd", "timestamp": "Jan 12 10:42:07", "hostname": "lab-ubuntu"},
+  "decoder": {"name": "useradd"},
+  "data": {"dstuser": "art-user", "uid": "1001"},
+  "location": "/var/log/auth.log"
+}

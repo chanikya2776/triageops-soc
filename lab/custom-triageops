@@ -1,0 +1,45 @@
+#!/var/ossec/framework/python/bin/python3
+"""Wazuh custom integration: forward each alert to the TriageOps webhook.
+
+Install on the Wazuh manager:
+  cp custom-triageops /var/ossec/integrations/
+  chmod 750 /var/ossec/integrations/custom-triageops
+  chown root:wazuh /var/ossec/integrations/custom-triageops
+Then add the <integration> block from ossec-integration.xml and restart the manager.
+
+Wazuh calls it as: custom-triageops <alert_file> <api_key> <hook_url>
+Uses only the standard library so it runs on the manager's bundled Python.
+"""
+
+import json
+import sys
+import urllib.request
+from datetime import datetime, timezone
+
+LOG_FILE = "/var/ossec/logs/integrations.log"
+
+
+def log(msg: str) -> None:
+    with open(LOG_FILE, "a") as f:
+        f.write(f"{datetime.now(timezone.utc).isoformat()} custom-triageops: {msg}\n")
+
+
+def main() -> None:
+    alert_file, hook_url = sys.argv[1], sys.argv[3]
+    with open(alert_file) as f:
+        alert = json.load(f)
+    req = urllib.request.Request(
+        hook_url,
+        data=json.dumps(alert).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            log(f"sent rule {alert.get('rule', {}).get('id')} -> HTTP {resp.status}")
+    except Exception as exc:  # never crash integratord
+        log(f"failed to send alert: {exc}")
+
+
+if __name__ == "__main__":
+    main()
